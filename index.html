@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIFTY Risk Calculator PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b12;color:#f5f7fa;
+ font-family:Arial,sans-serif;padding:22px 15px;
+}
+.container{max-width:650px;margin:auto}
+header{margin:12px 0 25px}
+h1{font-size:27px;margin:0 0 8px}
+.sub{color:#929baa;font-size:13px}
+.card{
+ background:#121824;border:1px solid #263143;
+ border-radius:16px;padding:20px;margin-bottom:17px;
+}
+h2{font-size:17px;margin:0 0 18px}
+label{display:block;color:#aab4c3;font-size:13px;margin:15px 0 7px}
+input,select{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #303c50;background:#0b111c;
+ color:white;font-size:16px;outline:none;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ width:100%;padding:16px;border:0;border-radius:11px;
+ background:#fff;color:#080b12;font-weight:bold;
+ font-size:16px;margin-top:20px;
+}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{
+ background:#0b111c;padding:15px;border-radius:11px;
+ border:1px solid #263143;
+}
+.result small{display:block;color:#929baa;margin-bottom:9px}
+.result strong{font-size:21px;overflow-wrap:anywhere}
+.green{color:#42d99a}
+.red{color:#ff7474}
+.note{color:#929baa;font-size:12px;line-height:1.6}
+footer{text-align:center;color:#687487;font-size:12px;padding:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>⚡ NIFTY Risk Calculator</h1>
+<div class="sub">PRO • Smart Trading Risk Management</div>
+</header>
+
+<div class="card">
+<h2>01 / Trade Configuration</h2>
+
+<label>Trading Capital (₹)</label>
+<input id="capital" type="number" value="15000" min="0">
+
+<div class="grid">
+<div>
+<label>Risk Percentage (%)</label>
+<select id="risk">
+<option value="1">1%</option>
+<option value="2" selected>2%</option>
+<option value="3">3%</option>
+<option value="5">5%</option>
+</select>
+</div>
+<div>
+<label>Trade Direction</label>
+<select id="direction">
+<option value="long">BUY / LONG</option>
+<option value="short">SELL / SHORT</option>
+</select>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Entry Price (₹)</label>
+<input id="entry" type="number" value="25000" step="0.05" min="0">
+</div>
+<div>
+<label>Stop Loss Price (₹)</label>
+<input id="sl" type="number" value="24900" step="0.05" min="0">
+</div>
+</div>
+
+<label>Risk Reward Ratio</label>
+<select id="rr">
+<option value="1">1 : 1</option>
+<option value="2" selected>1 : 2</option>
+<option value="3">1 : 3</option>
+<option value="4">1 : 4</option>
+<option value="5">1 : 5</option>
+</select>
+
+<button onclick="calculate()">CALCULATE TRADE →</button>
+</div>
+
+<div class="card">
+<h2>02 / Risk Analysis</h2>
+<div class="results">
+<div class="result">
+<small>Maximum Risk</small>
+<strong class="red" id="riskAmount">₹300</strong>
+</div>
+<div class="result">
+<small>Risk Per Unit</small>
+<strong id="perUnit">₹100</strong>
+</div>
+<div class="result">
+<small>Suggested Quantity</small>
+<strong class="green" id="quantity">3</strong>
+</div>
+<div class="result">
+<small>Position Value</small>
+<strong id="position">₹75,000</strong>
+</div>
+<div class="result">
+<small>Target Price</small>
+<strong class="green" id="target">₹25,200</strong>
+</div>
+<div class="result">
+<small>Potential Profit</small>
+<strong class="green" id="profit">₹600</strong>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>03 / Trading Discipline</h2>
+<p class="note" id="message">
+Your risk management results will appear here.
+</p>
+<p class="note">
+• Always use a predefined stop loss.<br>
+• Avoid overtrading and revenge trading.<br>
+• Position sizing is based on the selected risk.<br>
+• Brokerage, taxes, slippage and lot-size restrictions are not included.
+</p>
+</div>
+
+<footer>
+NIFTY RISK CALCULATOR PRO<br>
+Free & Open Source • Educational Purpose Only
+</footer>
+</div>
+
+<script>
+function money(n){
+ return "₹"+n.toLocaleString("en-IN",{
+ maximumFractionDigits:2
+ });
+}
+
+function calculate(){
+ const capital=Number(document.getElementById("capital").value);
+ const risk=Number(document.getElementById("risk").value);
+ const entry=Number(document.getElementById("entry").value);
+ const sl=Number(document.getElementById("sl").value);
+ const rr=Number(document.getElementById("rr").value);
+ const direction=document.getElementById("direction").value;
+
+ const distance=Math.abs(entry-sl);
+
+ if(!Number.isFinite(capital)||!Number.isFinite(entry)||
+ !Number.isFinite(sl)||capital<=0||entry<=0||sl<=0||
+ distance<=0){
+  document.getElementById("message").textContent=
+  "Please enter valid positive values. Entry and stop loss must be different.";
+  return;
+ }
+
+ if((direction==="long"&&sl>=entry)||
+ (direction==="short"&&sl<=entry)){
+  document.getElementById("message").textContent=
+  "Invalid stop loss. For LONG, SL must be below entry. For SHORT, SL must be above entry.";
+  return;
+ }
+
+ const maxRisk=capital*risk/100;
+ const qty=Math.floor(maxRisk/distance);
+ const position=qty*entry;
+ const target=direction==="long"
+ ? entry+distance*rr
+ : entry-distance*rr;
+ const profit=qty*distance*rr;
+
+ document.getElementById("riskAmount").textContent=money(maxRisk);
+ document.getElementById("perUnit").textContent=money(distance);
+ document.getElementById("quantity").textContent=qty.toLocaleString("en-IN");
+ document.getElementById("position").textContent=money(position);
+ document.getElementById("target").textContent=money(target);
+ document.getElementById("profit").textContent=money(profit);
+
+ document.getElementById("message").textContent=qty>0
+ ? "Trade calculated successfully. Your planned loss at stop loss is approximately "+money(qty*distance)+". Check lot size, margin and trading charges before placing an order."
+ : "Your risk budget is too small for even one unit at this stop-loss distance. Reduce the stop-loss distance or do not take this trade.";
+}
+calculate();
+</script>
+</body>
+</html>
